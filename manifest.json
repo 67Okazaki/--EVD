@@ -1,0 +1,9 @@
+{
+  "name": "マイニチ｜每日生活管理",
+  "short_name": "マイニチ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#f6f5ef",
+  "icons": []
+}

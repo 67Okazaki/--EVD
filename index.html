@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ef">
+<link rel="manifest" href="manifest.json">
+<title>マイニチ｜每日生活管理</title>
+<style>
+:root{--bg:#f6f5ef;--paper:#fffefa;--ink:#303b34;--muted:#879187;--green:#829687;--pale:#e8eee8;--line:#e7e8df;--rose:#f3e9e5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans TC",sans-serif;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+header{padding:25px 22px 16px;display:flex;justify-content:space-between;align-items:flex-end}
+.brand{font-size:28px;font-weight:650;letter-spacing:.04em}.sub{font-size:11px;color:var(--muted);margin-top:3px}.date{font-size:12px;color:var(--green)}
+main{max-width:620px;margin:auto;padding:0 16px}.greeting{padding:8px 5px 17px}.greeting h1{font-size:21px;margin:0 0 5px;font-weight:600}.greeting p{font-size:12px;color:var(--muted);margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:17px;margin-bottom:13px;box-shadow:0 3px 14px #37463808}
+.cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.eyebrow{font-size:10px;letter-spacing:.13em;color:var(--green);font-weight:700}.small{font-size:11px;color:var(--muted)}
+.progressline{height:7px;background:#edf0e9;border-radius:9px;overflow:hidden;margin-top:9px}.progressline span{height:100%;display:block;background:var(--green);border-radius:9px;width:0;transition:width .2s}
+.habit{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #eff0e9}.habit:last-child{border:0}.check{appearance:none;width:21px;height:21px;border:1.5px solid #b9c3b8;border-radius:7px;margin:0;flex:none;background:white}.check:checked{background:var(--green);border-color:var(--green)}.check:checked:after{content:"✓";color:white;display:block;text-align:center;line-height:19px;font-size:14px}.habitname{flex:1;font-size:14px}.done .habitname{text-decoration:line-through;color:#a0a79f}
+.waterrow{display:flex;align-items:center;justify-content:space-between;gap:12px}.waternum{font-size:27px;font-weight:650}.waternum small{font-size:12px;color:var(--muted);font-weight:400}.btn{border:0;border-radius:12px;padding:10px 14px;background:var(--pale);color:var(--ink);font-size:12px;font-weight:600}.btn.primary{background:var(--green);color:white}.btn.soft{background:var(--rose);color:#856d64}.btn:active{transform:scale(.98)}
+input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:10px;background:#fff;padding:11px;color:var(--ink);min-width:0;width:100%}label{font-size:11px;color:var(--muted);display:block;margin:9px 0 5px}.formrow{display:flex;gap:8px;align-items:center}.formrow>*{flex:1}.listitem{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eff0e9;font-size:13px}.listitem:last-child{border:0}.empty{font-size:12px;color:var(--muted);padding:8px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fffefaed;backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 10px}nav button b{font-size:19px;font-weight:400}nav button.active{color:var(--green);font-weight:700}
+.page{display:none}.page.active{display:block}
+h2{font-size:18px;margin:10px 4px 14px;font-weight:600}.sectionnote{font-size:12px;color:var(--muted);margin:-8px 4px 15px}
+footer{text-align:center;color:#a0a79f;font-size:10px;padding:16px}
+</style>
+</head>
+<body>
+<header><div><div class="brand">マイニチ</div><div class="sub">毎日を、少しずつ整える。</div></div><div class="date" id="todayDate"></div></header>
+<main>
+<section class="page active" id="home">
+ <div class="greeting"><h1>今天也要好好照顧自己。</h1><p>完成一件小事，也是在往前走。</p></div>
+ <div class="card"><div class="cardhead"><span class="eyebrow">TODAY'S PROGRESS</span><span class="small" id="progressText">0 / 4 完成</span></div><div class="progressline"><span id="progressBar"></span></div></div>
+ <div class="card"><div class="cardhead"><span class="eyebrow">DAILY ROUTINE｜每日習慣</span><button class="btn" onclick="addHabit()">＋ 新增</button></div><div id="habitList"></div></div>
+ <div class="card"><div class="cardhead"><span class="eyebrow">WATER｜喝水紀錄</span><span class="small">目標可自行調整</span></div><div class="waterrow"><div><div class="waternum"><span id="waterCount">0</span><small> / <span id="waterGoal">8</span> 杯</small></div><div class="small">今天記得補充水分</div></div><div><button class="btn primary" onclick="changeWater(1)">＋ 一杯</button> <button class="btn" onclick="changeWater(-1)">－</button></div></div></div>
+ <div class="card"><div class="cardhead"><span class="eyebrow">UP NEXT｜今日行程</span><button class="btn" onclick="showPage('calendar')">查看</button></div><div id="upcoming"></div></div>
+</section>
+<section class="page" id="calendar">
+ <h2>行事曆與班表</h2><p class="sectionnote">記錄上班、上課和自己的安排。</p>
+ <div class="card"><label>日期</label><input type="date" id="eventDate"><label>類型</label><select id="eventType"><option>上班</option><option>上課</option><option>私人行程</option><option>其他</option></select><label>內容</label><input id="eventText" placeholder="例如：B班 13:00–23:00"><div style="height:10px"></div><button class="btn primary" onclick="addEvent()">新增行程</button></div>
+ <div class="card"><div class="eyebrow">SCHEDULE｜已記錄行程</div><div id="eventList"></div></div>
+</section>
+<section class="page" id="reminders">
+ <h2>提醒設定</h2><p class="sectionnote">設定每天想提醒自己的時間與內容。</p>
+ <div class="card"><label>提醒時間</label><input type="time" id="remTime" value="08:00"><label>提醒內容</label><input id="remText" placeholder="例如：起床喝水"><div style="height:10px"></div><button class="btn primary" onclick="addReminder()">新增提醒</button><div style="height:13px"></div><button class="btn" onclick="enableNotifications()">開啟通知權限</button><p class="small" id="notificationStatus">提醒需要允許通知；此初版在 App 開啟時檢查時間。</p></div>
+ <div class="card"><div class="eyebrow">DAILY REMINDERS｜每日提醒</div><div id="reminderList"></div></div>
+</section>
+<section class="page" id="settings">
+ <h2>設定</h2><p class="sectionnote">依照自己的生活節奏調整。</p>
+ <div class="card"><label>每日喝水目標（杯）</label><input id="goalInput" type="number" min="1" max="30" value="8"><div style="height:10px"></div><button class="btn primary" onclick="saveGoal()">儲存目標</button></div>
+ <div class="card"><div class="eyebrow">ABOUT｜關於 マイニチ</div><p class="small">把每天的小事整理好，慢慢建立自己的節奏。</p><button class="btn soft" onclick="resetToday()">重設今天打卡</button></div>
+</section>
+<footer>マイニチ · 今日も、自分を大切に。</footer>
+</main>
+<nav><button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>首頁</button><button data-page="calendar" onclick="showPage('calendar')"><b>▦</b>行事曆</button><button data-page="reminders" onclick="showPage('reminders')"><b>◷</b>提醒</button><button data-page="settings" onclick="showPage('settings')"><b>⚙</b>設定</button></nav>
+<script>
+const KEY='mainichi-v1';
+const defaults={habits:['喝水','洗臉','保濕','防曬'],checks:{},water:{},goal:8,events:[],reminders:[{time:'08:00',text:'起床喝水'},{time:'08:10',text:'洗臉'},{time:'08:15',text:'保濕'},{time:'08:20',text:'擦防曬'},{time:'12:00',text:'補充水分'},{time:'18:00',text:'記得喝水'},{time:'22:00',text:'洗臉、保濕'}],lastAlert:{}};
+let data;try{data=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch(e){data=JSON.parse(JSON.stringify(defaults))}
+const today=()=>new Date().toLocaleDateString('sv-SE');
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));}
+function render(){document.getElementById('todayDate').textContent=new Date().toLocaleDateString('zh-TW',{month:'long',day:'numeric',weekday:'short'});renderHabits();renderWater();renderEvents();renderReminders();document.getElementById('goalInput').value=data.goal;}
+function renderHabits(){let done=data.checks[today()]||[];document.getElementById('habitList').innerHTML=data.habits.map((h,i)=>`<div class="habit ${done.includes(h)?'done':''}"><input class="check" type="checkbox" ${done.includes(h)?'checked':''} onchange="toggleHabit(${i})"><span class="habitname">${esc(h)}</span><button class="btn soft" onclick="removeHabit(${i})">移除</button></div>`).join('');let n=done.length,total=data.habits.length,p=total?Math.round(n/total*100):0;document.getElementById('progressText').textContent=`${n} / ${total} 完成 · ${p}%`;document.getElementById('progressBar').style.width=p+'%';}
+function toggleHabit(i){let a=data.checks[today()]||[];let h=data.habits[i];data.checks[today()]=a.includes(h)?a.filter(x=>x!==h):[...a,h];save();renderHabits();}
+function addHabit(){let h=prompt('想新增什麼習慣？');if(h&&h.trim()){data.habits.push(h.trim());save();renderHabits();}}
+function removeHabit(i){if(confirm('要移除這個習慣嗎？')){data.habits.splice(i,1);save();renderHabits();}}
+function renderWater(){let n=data.water[today()]||0;document.getElementById('waterCount').textContent=n;document.getElementById('waterGoal').textContent=data.goal;}
+function changeWater(n){data.water[today()]=Math.max(0,(data.water[today()]||0)+n);save();renderWater();}
+function saveGoal(){let n=Math.max(1,Math.min(30,Number(document.getElementById('goalInput').value)||8));data.goal=n;save();renderWater();alert('喝水目標已更新。');}
+function addEvent(){let d=document.getElementById('eventDate').value,t=document.getElementById('eventType').value,txt=document.getElementById('eventText').value.trim();if(!d||!txt){alert('請填寫日期和行程內容。');return;}data.events.push({id:Date.now(),date:d,type:t,text:txt});data.events.sort((a,b)=>a.date.localeCompare(b.date));save();document.getElementById('eventText').value='';renderEvents();}
+function renderEvents(){let arr=data.events;document.getElementById('eventList').innerHTML=arr.length?arr.map(e=>`<div class="listitem"><div><b>${e.date}</b> <span class="small">｜${esc(e.type)}｜</span><br>${esc(e.text)}</div><button class="btn soft" onclick="deleteEvent(${e.id})">刪除</button></div>`).join(''):'<div class="empty">還沒有行程，新增一筆試試看。</div>';let up=arr.filter(e=>e.date>=today()).slice(0,3);document.getElementById('upcoming').innerHTML=up.length?up.map(e=>`<div class="listitem"><div><b>${e.date}</b><br>${esc(e.text)}</div><span class="small">${esc(e.type)}</span></div>`).join(''):'<div class="empty">今天還沒有安排。</div>';}
+function deleteEvent(id){data.events=data.events.filter(e=>e.id!==id);save();renderEvents();}
+function addReminder(){let t=document.getElementById('remTime').value,txt=document.getElementById('remText').value.trim();if(!t||!txt){alert('請填寫時間和提醒內容。');return;}data.reminders.push({id:Date.now(),time:t,text:txt});data.reminders.sort((a,b)=>a.time.localeCompare(b.time));save();document.getElementById('remText').value='';renderReminders();}
+function renderReminders(){document.getElementById('reminderList').innerHTML=data.reminders.length?data.reminders.map((r,i)=>`<div class="listitem"><div><b>${r.time}</b><br>${esc(r.text)}</div><button class="btn soft" onclick="deleteReminder(${i})">刪除</button></div>`).join(''):'<div class="empty">尚未設定提醒。</div>';}
+function deleteReminder(i){data.reminders.splice(i,1);save();renderReminders();}
+async function enableNotifications(){if(!('Notification'in window)){document.getElementById('notificationStatus').textContent='此瀏覽器不支援通知。';return;}let p=await Notification.requestPermission();document.getElementById('notificationStatus').textContent=p==='granted'?'已允許通知。提醒檢查仍需 App 保持開啟。':'尚未允許通知。';}
+function checkReminders(){let now=new Date(),hm=now.toTimeString().slice(0,5),day=today();data.reminders.forEach((r,i)=>{let k=day+'-'+i;if(r.time===hm&&!data.lastAlert[k]){data.lastAlert[k]=true;save();if('Notification'in window&&Notification.permission==='granted')new Notification('マイニチ｜生活提醒',{body:r.text});else alert('マイニチ提醒：'+r.text);}});}
+function resetToday(){if(confirm('確定重設今天的打卡與喝水紀錄？')){delete data.checks[today()];delete data.water[today()];save();render();}}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+document.getElementById('eventDate').value=today();render();setInterval(checkReminders,15000);
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
